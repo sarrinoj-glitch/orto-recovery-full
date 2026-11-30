@@ -1,3 +1,4 @@
+import { ScanViewer } from '@/components/site/ScanViewer'
 import type { Metadata } from "next";
 import { Onest, Caveat } from "next/font/google";
 import "./globals.css";
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <CookieBanner />
         <MobileDock />
         <RevealObserver />
+        <ScanViewer />
       </body>
     </html>
   );

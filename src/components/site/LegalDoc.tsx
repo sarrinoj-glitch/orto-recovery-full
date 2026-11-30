@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ChevronRight } from 'lucide-react'
+import { BadgeCheck, ChevronRight, FileText } from 'lucide-react'
 import { LEGAL_DOCS, LEGAL_GROUPS, LEGAL_UPDATED, type LegalDoc } from '@/lib/legal'
 
 // Внутренние ссылки в документах записаны как {P}path/ — подставляем basePath сайта
@@ -44,12 +44,12 @@ export function LegalBody({ doc }: { doc: LegalDoc }) {
 }
 
 // Информация для пациентов: документы клиники для скачивания (по просьбе юристов).
-// Сейчас PDF сделаны из присланных Word-файлов; после подписания приказов заменяем на сканы с теми же именами
+// Положение, Правила и договор — подписанные сканы (30.11.2026); права граждан — PDF из файла юристов (подпись не нужна)
 const PATIENT_DOCS = [
-  { slug: 'polozhenie', pdf: 'polozhenie.pdf', title: 'Положение о порядке предоставления платных медицинских услуг' },
-  { slug: 'prava-pacienta', pdf: 'prava-grazhdan.pdf', title: 'Права и обязанности граждан в сфере охраны здоровья' },
-  { slug: 'pravila', pdf: 'pravila.pdf', title: 'Правила внутреннего распорядка для пациентов и посетителей' },
-  { slug: 'dogovor', pdf: 'dogovor.pdf', title: 'Договор на оказание платных медицинских услуг (образец)' },
+  { slug: 'polozhenie', pdf: 'polozhenie.pdf', title: 'Положение о порядке предоставления платных медицинских услуг', signed: 'Приказ № 02/09-26 от 01.09.2026' },
+  { slug: 'pravila', pdf: 'pravila.pdf', title: 'Правила внутреннего распорядка для пациентов и посетителей', signed: 'Приказ № 01/09-26 от 01.09.2026' },
+  { slug: 'dogovor', pdf: 'dogovor.pdf', title: 'Договор на оказание платных медицинских услуг (образец)', signed: 'Подписан генеральным директором' },
+  { slug: 'prava-pacienta', pdf: 'prava-grazhdan.pdf', title: 'Права и обязанности граждан в сфере охраны здоровья', signed: '' },
 ]
 
 export function PatientDocs() {
@@ -58,11 +58,24 @@ export function PatientDocs() {
       <h2 className="text-[2.1rem] font-extrabold leading-[1.05] tracking-[-0.03em] text-graphite sm:text-5xl">Информация для пациентов</h2>
       <ul className="mt-8 grid gap-4 sm:grid-cols-2">
         {PATIENT_DOCS.map((d) => (
-          <li key={d.slug} className="flex flex-col justify-between gap-5 rounded-[28px] bg-white p-6 shadow-soft ring-1 ring-graphite/5">
-            <p className="text-lg font-semibold leading-snug text-deep">{d.title}</p>
-            <div className="flex flex-wrap gap-3">
-              <Link href={`/dokumenty/${d.slug}/`} className="flex h-11 items-center rounded-full bg-ward px-5 text-[15px] font-semibold text-deep hover:bg-lagoon">Читать на сайте</Link>
-              <a href={`${prefix}docs/${d.pdf}`} target="_blank" rel="noreferrer" className="flex h-11 items-center rounded-full bg-deep px-5 text-[15px] font-semibold text-white">Скачать PDF</a>
+          <li key={d.slug} className="flex gap-5 rounded-[28px] bg-white p-5 shadow-soft ring-1 ring-graphite/5 sm:p-6">
+            <Link href={`/dokumenty/${d.slug}/`} className="w-[84px] shrink-0 self-start sm:w-[104px]" tabIndex={-1} aria-hidden>
+              {d.signed ? (
+                <img src={`${prefix}docs/scan/${d.slug}/1-t.jpg`} alt="" loading="lazy" className="aspect-[85/110] w-full rounded-xl object-cover shadow-[0_8px_24px_-12px_rgba(11,61,74,.45)] ring-1 ring-graphite/10 transition hover:-translate-y-0.5" />
+              ) : (
+                <span className="flex aspect-[85/110] w-full items-center justify-center rounded-xl bg-ward text-teal"><FileText size={34} /></span>
+              )}
+            </Link>
+            <div className="flex min-w-0 flex-1 flex-col justify-between gap-4">
+              <div>
+                {d.signed && <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DDF3E6] px-2.5 py-1 text-[12px] font-bold text-[#17603A]"><BadgeCheck size={14} />Подписано, с печатью</span>}
+                <p className="mt-2 text-lg font-semibold leading-snug text-deep">{d.title}</p>
+                {d.signed && <p className="mt-1 text-[13px] text-graphite/55">{d.signed}</p>}
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                <Link href={`/dokumenty/${d.slug}/`} className="flex h-11 items-center rounded-full bg-ward px-5 text-[15px] font-semibold text-deep hover:bg-lagoon">{d.signed ? 'Смотреть' : 'Читать на сайте'}</Link>
+                <a href={`${prefix}docs/${d.pdf}`} target="_blank" rel="noreferrer" className="flex h-11 items-center rounded-full bg-deep px-5 text-[15px] font-semibold text-white">Скачать PDF</a>
+              </div>
             </div>
           </li>
         ))}

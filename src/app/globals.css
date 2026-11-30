@@ -374,3 +374,5 @@ html.a11y [data-reveal], html.a11y [data-stagger] > * { opacity: 1 !important; t
 .scan-lb .lb-n { right: 16px; top: 50%; transform: translateY(-50%); }
 .scan-lb .lb-c { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); color: #fff; font-size: 14px; font-weight: 600; }
 @media (max-width: 640px) { .scan-lb .lb-p, .scan-lb .lb-n { top: auto; bottom: 8px; transform: none; } }
+.legal-doc { min-width: 0; }
+.legal-doc .scanset { max-width: 100%; }

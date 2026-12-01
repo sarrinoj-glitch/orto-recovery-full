@@ -29,9 +29,10 @@ $line($c === 200, $c === 200 ? 'GitHub: доступ к ' . cfg('github_repo') :
 $line(is_array(cfg('authors')) && count(cfg('authors')) > 0, 'авторы (врачи) в config.php: ' . (is_array(cfg('authors')) ? count(cfg('authors')) : 0));
 
 if ($me) {
-    $url = site_url() . '/bot/webhook.php';
-    $r = tg('setWebhook', ['url' => $url, 'secret_token' => cfg('webhook_secret'), 'allowed_updates' => ['message', 'callback_query'], 'max_connections' => 5]);
-    $line((bool)$r, 'адрес бота в Telegram: ' . $url);
+    // Telegram до хостинга не достучаться (Connection timed out) — бот работает опросом: cron раз в минуту запускает bot/poll.php
+    tg('deleteWebhook');
+    $off = jread('offset.json', null);
+    $line($off !== null, $off !== null ? 'опрос Telegram (bot/poll.php по cron) работает' : 'опрос Telegram ещё не запускался — проверьте задание cron для bot/poll.php');
     tg('setMyCommands', ['commands' => [
         ['command' => 'new', 'description' => 'Новая статья'],
         ['command' => 'draft', 'description' => 'Текущий черновик'],
@@ -39,7 +40,5 @@ if ($me) {
         ['command' => 'cancel', 'description' => 'Удалить черновик'],
         ['command' => 'help', 'description' => 'Как пользоваться'],
     ]]);
-    $info = tg('getWebhookInfo');
-    if ($info && !empty($info['last_error_message'])) echo "       последняя ошибка Telegram: {$info['last_error_message']}\n";
 }
 echo "\n" . ($ok ? 'Всё готово. Врачи пишут боту /start.' : 'Исправьте ошибки и откройте эту страницу ещё раз.') . "\n";

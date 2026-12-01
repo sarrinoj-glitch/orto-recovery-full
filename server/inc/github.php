@@ -12,7 +12,7 @@ function gh($method, $path, $body = null)
         'User-Agent: orto-blog-bot',
         'Content-Type: application/json',
     ];
-    list($code, $res) = http_req($method, "https://api.github.com/repos/$repo/$path",
+    list($code, $res) = http_req($method, "https://api.github.com/repos/$repo" . ($path === '' ? '' : "/$path"),
         $body === null ? null : json_encode($body, JSON_UNESCAPED_UNICODE), $headers, 30);
     return [$code, json_decode($res, true)];
 }

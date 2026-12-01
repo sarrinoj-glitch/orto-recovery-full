@@ -6,10 +6,36 @@ if (!defined('ORTO')) { http_response_code(404); exit; }
 const STEPS = ['title', 'lead', 'body', 'urgent', 'service', 'cover'];
 
 // ---------- роли ----------
+// В authors ключ — Telegram ID (число) или имя пользователя ('@dr_khadzhalov').
+// По имени пользователя автор привязывается к своему ID при первом сообщении боту (bound.json);
+// дальше доступ держится на ID, так что смена имени пользователя его не ломает.
+// Убрать автора из authors — доступ пропадает сразу.
 function author_name($uid)
 {
     $a = cfg('authors');
-    return (is_array($a) && isset($a[$uid])) ? $a[$uid] : null;
+    if (!is_array($a)) return null;
+    if (isset($a[$uid])) return $a[$uid];
+    $b = (array)jread('bound.json', []);
+    foreach ($a as $key => $name) {
+        if (is_string($key) && $key !== '' && $key[0] === '@' && isset($b[strtolower($key)]) && (int)$b[strtolower($key)] === (int)$uid) return $name;
+    }
+    return null;
+}
+
+function bind_username($uid, $username)
+{
+    if (!is_string($username) || $username === '') return;
+    $a = cfg('authors');
+    if (!is_array($a)) return;
+    $k = '@' . strtolower($username);
+    $listed = false;
+    foreach (array_keys($a) as $key) { if (is_string($key) && strtolower($key) === $k) { $listed = true; break; } }
+    if (!$listed) return;
+    $b = (array)jread('bound.json', []);
+    if (isset($b[$k])) return; // уже привязан — второй раз не перепривязываем
+    $b[$k] = (int)$uid;
+    jwrite('bound.json', $b);
+    logline("bot: $k привязан к Telegram ID $uid");
 }
 
 function is_approver($uid)
@@ -271,6 +297,7 @@ function on_message($m)
     if (!isset($m['chat']['type']) || $m['chat']['type'] !== 'private') return;
     $uid = (int)$m['from']['id'];
     $chat = $m['chat']['id'];
+    bind_username($uid, isset($m['from']['username']) ? $m['from']['username'] : '');
     $author = author_name($uid);
     if (!$author && !is_approver($uid)) {
         say($chat, "Это служебный бот центра «Орто-Рекавери» для публикации статей врачей.\nВаш Telegram ID: $uid — передайте его разработчику сайта, чтобы получить доступ.");

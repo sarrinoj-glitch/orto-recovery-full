@@ -1,6 +1,8 @@
 # Сборка для домена клиники ortorecovery.ru (корень сайта, индексация включена).
-# Результат — артефакт ortorecovery-ru. Если в настройках репозитория заданы секреты FTP_SERVER, FTP_USERNAME, FTP_PASSWORD —
-# сайт сам выкладывается на хостинг REG.RU (только изменённые файлы). Так публикуются и статьи из бота врачей.
+# Результат — артефакт ortorecovery-ru и выкладка на хостинг REG.RU по SSH (rsync, только изменения).
+# Доступ: секреты SSH_PRIVATE_KEY (ключ только для выкладки) и SSH_KNOWN_HOSTS, переменные SSH_HOST, SSH_USER, SSH_DIR.
+# Так публикуются и статьи из бота врачей. Отозвать доступ — удалить строку github-actions-deploy-ortorecovery
+# из ~/.ssh/authorized_keys на хостинге.
 name: Build for ortorecovery.ru
 on:
   push:
@@ -16,7 +18,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      HAS_FTP: ${{ secrets.FTP_SERVER != '' }}
+      HAS_SSH: ${{ secrets.SSH_PRIVATE_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -46,13 +48,21 @@ jobs:
           path: out
           include-hidden-files: true
           retention-days: 30
-      - name: Выложить на хостинг REG.RU (FTP)
-        if: env.HAS_FTP == 'true'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
-          server-dir: ${{ vars.FTP_DIR || 'www/ortorecovery.ru/' }}
-          local-dir: out/
+      - name: Выложить на хостинг REG.RU (SSH + rsync)
+        if: env.HAS_SSH == 'true'
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KNOWN: ${{ secrets.SSH_KNOWN_HOSTS }}
+          HOST: ${{ vars.SSH_HOST }}
+          DEPLOY_USER: ${{ vars.SSH_USER }}
+          DIR: ${{ vars.SSH_DIR }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          # Страница сайта, которой нет в сборке, удаляется с хостинга; .well-known (SSL) не трогаем.
+          rsync -rlz --checksum --delete --exclude '.well-known/' \
+            --chmod=D755,F644 \
+            -e "ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+            out/ "$DEPLOY_USER@$HOST:$DIR"
+          rm -f ~/.ssh/deploy

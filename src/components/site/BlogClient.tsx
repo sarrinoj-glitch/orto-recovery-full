@@ -10,8 +10,14 @@ import { openLead } from '@/components/LeadForm'
 
 const shortName = (full: string) => { const [f, i, o] = full.split(' '); return `${f} ${i?.[0] ?? ''}. ${o?.[0] ?? ''}.` }
 
+const NON_DOCTOR_AUTHORS: Record<string, string> = {
+  'Хумаров Артур Рамазанович': 'генеральный директор',
+}
+
 export function Reviewer({ name, dark }: { name: string; dark?: boolean }) {
   const d = DOCTORS.find((x) => x.name === name)
+  // Автор не из списка врачей (например, руководитель) — подписываем его настоящей должностью, без «проверки текста»
+  const staff = NON_DOCTOR_AUTHORS[name]
   const initials = name.split(' ').slice(0, 2).map((w) => w[0]).join('')
   return (
     <span className="flex items-center gap-2.5">
@@ -20,7 +26,7 @@ export function Reviewer({ name, dark }: { name: string; dark?: boolean }) {
         : <span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-full bg-lime text-xs font-extrabold text-graphite">{initials}</span>}
       <span className="leading-tight">
         <span className={`block text-[14px] font-semibold ${dark ? 'text-white' : 'text-graphite'}`}>{shortName(name)}</span>
-        <span className={`text-[12px] ${dark ? 'text-white/60' : 'text-graphite/55'}`}>{d?.role.split(',')[0] ?? 'врач центра'} · проверка текста</span>
+        <span className={`text-[12px] ${dark ? 'text-white/60' : 'text-graphite/55'}`}>{d ? `${d.role.split(',')[0]} · проверка текста` : `${staff ?? 'сотрудник центра'} · автор`}</span>
       </span>
     </span>
   )

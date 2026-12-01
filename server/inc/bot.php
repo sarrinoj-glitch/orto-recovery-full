@@ -209,7 +209,7 @@ function cmd($uid, $chat, $text)
         return;
     }
     if ($c === '/new') {
-        if (!$author) { say($chat, 'Писать статьи могут только врачи центра. Ваш Telegram ID: ' . $uid); return; }
+        if (!$author) { say($chat, 'Писать статьи могут только авторы центра. Ваш Telegram ID: ' . $uid); return; }
         $d = draft_load($uid);
         if ($d && !empty($d['title'])) {
             say($chat, "Есть незаконченный черновик «{$d['title']}».", kb([['new:cont' => 'Продолжить', 'new:reset' => 'Начать заново']]));

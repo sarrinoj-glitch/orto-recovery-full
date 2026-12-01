@@ -30,6 +30,8 @@ function bind_username($uid, $username)
     $k = '@' . strtolower($username);
     $listed = false;
     foreach (array_keys($a) as $key) { if (is_string($key) && strtolower($key) === $k) { $listed = true; break; } }
+    $e = cfg('editors');
+    if (is_array($e)) foreach ($e as $key) { if (is_string($key) && strtolower($key) === $k) { $listed = true; break; } }
     if (!$listed) return;
     $b = (array)jread('bound.json', []);
     if (isset($b[$k])) return; // уже привязан — второй раз не перепривязываем
@@ -42,6 +44,21 @@ function is_approver($uid)
 {
     $a = cfg('approvers');
     return is_array($a) && in_array($uid, $a, true);
+}
+
+// Редактор видит и правит все статьи сайта (без одобрения публикаций).
+// В config: 'editors' => [123456789, '@director_cvm'] — Telegram ID или имя пользователя (привязка как у авторов).
+function is_editor($uid)
+{
+    if (is_approver($uid)) return true;
+    $e = cfg('editors');
+    if (!is_array($e)) return false;
+    if (in_array((int)$uid, $e, true)) return true;
+    $b = (array)jread('bound.json', []);
+    foreach ($e as $key) {
+        if (is_string($key) && $key !== '' && $key[0] === '@' && isset($b[strtolower($key)]) && (int)$b[strtolower($key)] === (int)$uid) return true;
+    }
+    return false;
 }
 
 function needs_approval($uid)
@@ -260,7 +277,7 @@ function cmd($uid, $chat, $text)
         return;
     }
     if ($c === '/edit') {
-        if (!$author && !is_approver($uid)) { say($chat, 'Изменять статьи могут только авторы центра.'); return; }
+        if (!$author && !is_editor($uid)) { say($chat, 'Изменять статьи могут только авторы центра.'); return; }
         list_articles($uid, $chat, 'Какую статью изменить? Выберите её:');
         return;
     }
@@ -306,7 +323,7 @@ function list_articles($uid, $chat, $intro = 'Статьи на сайте. На
     $me = author_name($uid);
     $rows = [];
     foreach ($all as $slug => $a) {
-        if (!is_approver($uid) && $a['author'] !== $me) continue;
+        if (!is_editor($uid) && $a['author'] !== $me) continue;
         $t = mb_strimwidth($a['title'], 0, 34, '…', 'UTF-8');
         $rows[] = ['ls:edit:' . $slug => '✏️ ' . $t, 'ls:hide:' . $slug => 'Скрыть'];
         if (count($rows) >= 30) break;
@@ -533,7 +550,7 @@ function list_action($uid, $chat, $author, $act, $slug)
     $j = $raw ? json_decode($raw, true) : null;
     if (!$j) { say($chat, 'Статья не найдена — возможно, её уже скрыли. Список — /edit'); return; }
     $owner = isset($j['reviewer']) ? $j['reviewer'] : '';
-    if (!is_approver($uid) && $owner !== $author) { say($chat, 'Изменять можно только свои статьи.'); return; }
+    if (!is_editor($uid) && $owner !== $author) { say($chat, 'Изменять можно только свои статьи.'); return; }
     $index = jread('published.json', []);
     if ($act === 'hide') {
         say($chat, 'Скрыть статью «' . $j['title'] . '» с сайта?', kb([['ls:hideok:' . $slug => 'Да, скрыть']]));

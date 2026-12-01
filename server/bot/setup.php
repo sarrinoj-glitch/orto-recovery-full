@@ -35,8 +35,9 @@ if ($me) {
     $line($off !== null, $off !== null ? 'опрос Telegram (bot/poll.php по cron) работает' : 'опрос Telegram ещё не запускался — проверьте задание cron для bot/poll.php');
     tg('setMyCommands', ['commands' => [
         ['command' => 'new', 'description' => 'Новая статья'],
+        ['command' => 'edit', 'description' => 'Изменить статью на сайте'],
         ['command' => 'draft', 'description' => 'Текущий черновик'],
-        ['command' => 'list', 'description' => 'Мои статьи на сайте'],
+        ['command' => 'list', 'description' => 'Статьи на сайте: изменить или скрыть'],
         ['command' => 'cancel', 'description' => 'Удалить черновик'],
         ['command' => 'help', 'description' => 'Как пользоваться'],
     ]]);

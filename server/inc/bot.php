@@ -231,7 +231,7 @@ function cmd($uid, $chat, $text)
     $c = strtolower(preg_replace('/@\S+/', '', explode(' ', $text)[0]));
     $author = author_name($uid);
     if ($c === '/start' || $c === '/help') {
-        say($chat, "Бот публикует статьи врачей на сайте ortorecovery.ru.\n\n/new — новая статья\n/draft — текущий черновик\n/list — опубликованные статьи: изменить или скрыть\n/cancel — удалить черновик\n\nСтатья выходит под вашим именем, после вашей проверки" . (cfg('approvers') ? ' и одобрения руководителя' : '') . '.');
+        say($chat, "Бот публикует статьи врачей на сайте ortorecovery.ru.\n\n/new — новая статья\n/edit — изменить статью на сайте (выбрать из списка)\n/draft — текущий черновик\n/list — статьи на сайте: изменить или скрыть\n/cancel — удалить черновик\n\nСтатья выходит под вашим именем, после вашей проверки" . (cfg('approvers') ? ' и одобрения руководителя' : '') . '.');
         return;
     }
     if ($c === '/new') {
@@ -259,6 +259,11 @@ function cmd($uid, $chat, $text)
         list_articles($uid, $chat);
         return;
     }
+    if ($c === '/edit') {
+        if (!$author && !is_approver($uid)) { say($chat, 'Изменять статьи могут только авторы центра.'); return; }
+        list_articles($uid, $chat, 'Какую статью изменить? Выберите её:');
+        return;
+    }
     say($chat, 'Не знаю такой команды. Список команд — /help');
 }
 
@@ -276,19 +281,38 @@ function resume($uid, $chat, $d)
     ask($chat, $d['step'], $d);
 }
 
-function list_articles($uid, $chat)
+// Все статьи сайта (content/blog в репозитории), а не только опубликованные через бота.
+// Автор видит свои статьи, руководитель (approver) — все.
+function site_articles()
 {
-    $index = jread('published.json', []);
+    list($code, $files) = gh('GET', 'contents/content/blog?ref=' . gh_branch());
+    if ($code !== 200 || !is_array($files)) return null;
+    $out = [];
+    foreach ($files as $f) {
+        if (!isset($f['name']) || substr($f['name'], -5) !== '.json') continue;
+        $raw = gh_file('content/blog/' . $f['name']);
+        $j = $raw ? json_decode($raw, true) : null;
+        if (!$j || empty($j['slug'])) continue;
+        $out[$j['slug']] = ['title' => $j['title'], 'author' => isset($j['reviewer']) ? $j['reviewer'] : '', 'date' => isset($j['date']) ? $j['date'] : ''];
+    }
+    uasort($out, function ($a, $b) { return strcmp($b['date'], $a['date']); });
+    return $out;
+}
+
+function list_articles($uid, $chat, $intro = 'Статьи на сайте. Нажмите ✏️, чтобы изменить статью, или «Скрыть», чтобы убрать её с сайта:')
+{
+    $all = site_articles();
+    if ($all === null) { say($chat, 'Не получилось загрузить список статей: ошибка связи с сервером сайта. Попробуйте через минуту.'); return; }
     $me = author_name($uid);
     $rows = [];
-    foreach ($index as $slug => $a) {
+    foreach ($all as $slug => $a) {
         if (!is_approver($uid) && $a['author'] !== $me) continue;
         $t = mb_strimwidth($a['title'], 0, 34, '…', 'UTF-8');
         $rows[] = ['ls:edit:' . $slug => '✏️ ' . $t, 'ls:hide:' . $slug => 'Скрыть'];
-        if (count($rows) >= 20) break;
+        if (count($rows) >= 30) break;
     }
-    if (!$rows) { say($chat, 'Статей, опубликованных через бота, пока нет.'); return; }
-    say($chat, "Статьи на сайте (опубликованные через бота):", kb($rows));
+    if (!$rows) { say($chat, 'Ваших статей на сайте пока нет. Новая статья — /new'); return; }
+    say($chat, $intro, kb($rows));
 }
 
 // ---------- сообщения ----------
@@ -504,16 +528,20 @@ function approve($uid, $chat, $tok, $yes)
 
 function list_action($uid, $chat, $author, $act, $slug)
 {
+    if (!preg_match('/^[a-z0-9-]+$/', $slug)) { say($chat, 'Статья не найдена.'); return; }
+    $raw = gh_file("content/blog/$slug.json");
+    $j = $raw ? json_decode($raw, true) : null;
+    if (!$j) { say($chat, 'Статья не найдена — возможно, её уже скрыли. Список — /edit'); return; }
+    $owner = isset($j['reviewer']) ? $j['reviewer'] : '';
+    if (!is_approver($uid) && $owner !== $author) { say($chat, 'Изменять можно только свои статьи.'); return; }
     $index = jread('published.json', []);
-    if (!isset($index[$slug])) { say($chat, 'Статья не найдена.'); return; }
-    if (!is_approver($uid) && $index[$slug]['author'] !== $author) { say($chat, 'Изменять можно только свои статьи.'); return; }
     if ($act === 'hide') {
-        say($chat, 'Скрыть статью «' . $index[$slug]['title'] . '» с сайта?', kb([['ls:hideok:' . $slug => 'Да, скрыть']]));
+        say($chat, 'Скрыть статью «' . $j['title'] . '» с сайта?', kb([['ls:hideok:' . $slug => 'Да, скрыть']]));
         return;
     }
     if ($act === 'hideok') {
         try {
-            gh_commit('Статья скрыта: ' . $index[$slug]['title'] . ' (бот)', ["content/blog/$slug.json" => null]);
+            gh_commit('Статья скрыта: ' . $j['title'] . ' (бот)', ["content/blog/$slug.json" => null]);
         } catch (Exception $e) {
             logline('hide failed: ' . $e->getMessage());
             say($chat, 'Не получилось скрыть: ошибка связи с сервером сайта. Попробуйте позже.');
@@ -527,11 +555,9 @@ function list_action($uid, $chat, $author, $act, $slug)
     // edit: загружаем исходный текст статьи в черновик
     $d = draft_load($uid);
     if ($d && !empty($d['title'])) { say($chat, "Сначала закончите или удалите текущий черновик «{$d['title']}» (/draft, /cancel)."); return; }
-    $raw = gh_file("content/blog/$slug.json");
-    $j = $raw ? json_decode($raw, true) : null;
-    if (!$j || empty($j['source'])) { say($chat, 'Не удалось загрузить статью. Попробуйте позже.'); return; }
+    if (empty($j['source'])) { say($chat, 'У этой статьи нет исходного текста для редактирования — её можно только скрыть.'); return; }
     $d = [
-        'author' => $j['reviewer'], 'slug' => $slug, 'date' => $j['date'], 'existing_cover' => $j['cover'],
+        'author' => $owner, 'slug' => $slug, 'date' => isset($j['date']) ? $j['date'] : '', 'existing_cover' => $j['cover'],
         'title' => $j['source']['title'], 'lead' => $j['source']['lead'], 'body' => $j['source']['body'], 'urgent' => $j['source']['urgent'],
         'urgent_done' => true, 'service' => $j['service'], 'cover_done' => true, 'photo' => false, 'reviewed' => true, 'step' => 'review',
     ];

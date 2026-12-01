@@ -17,8 +17,8 @@ const tel = `tel:${CLINIC.phone.replace(/[^\d+]/g, '')}`
 // ===== Цифры центра (Number Ticker) — только факты: 2ГИС, Яндекс, биография врача, старый сайт, прайс =====
 const STATS: { v: number; dec?: number; pre?: string; suffix?: string; label: string; src: string }[] = [
   { v: 5, dec: 1, label: 'рейтинг в 2ГИС', src: '2ГИС' },
-  { v: 121, label: 'оценка пациентов', src: '2ГИС' },
-  { v: 4.9, dec: 1, label: 'на Яндекс Картах', src: 'Яндекс' },
+  { v: 125, label: 'оценок пациентов', src: '2ГИС' },
+  { v: 5, dec: 1, label: 'на Яндекс Картах', src: 'Яндекс' },
   { v: 5, pre: 'более ', suffix: ' лет', label: 'стаж каждого врача', src: 'данные центра' },
   { v: 21, label: 'методики восстановления', src: 'сайт центра' },
   { v: 9, label: 'направлений в одном центре', src: 'прайс' },

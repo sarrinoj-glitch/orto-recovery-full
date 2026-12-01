@@ -15,8 +15,8 @@ export const CLINIC = {
   whatsappLink: 'https://wa.me/79883011805',
   hoursWeek: 'Пн–Пт: 9:00–18:00',
   hoursSat: 'Сб: 9:00–16:00',
-  rating2gis: { value: '5,0', count: 121, url: 'https://2gis.ru/makhachkala/firm/70000001060465369/tab/reviews' },
-  ratingYandex: { value: '4,9', url: 'https://yandex.ru/maps/org/orto_rekaveri/20949908898/reviews/' },
+  rating2gis: { value: '5,0', count: 125, url: 'https://2gis.ru/makhachkala/firm/70000001060465369/tab/reviews' },
+  ratingYandex: { value: '5,0', url: 'https://yandex.ru/maps/org/orto_rekaveri/20949908898/reviews/' },
   reviewsWidget: 'https://yandex.ru/maps-reviews-widget/20949908898?comments',
   mapEmbed: 'https://yandex.ru/map-widget/v1/?ll=47.498081%2C42.965856&z=17&pt=47.498081%2C42.965856%2Cpm2rdm',
 }

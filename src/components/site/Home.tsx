@@ -25,7 +25,7 @@ export function HomeHero() {
         <div className="mx-auto w-full max-w-[1320px] px-4 pb-24 pt-[300px] sm:px-6 sm:pt-[170px]">
           <div className="max-w-[640px]">
             <span className="inline-flex items-center gap-2.5 rounded-full bg-lime py-2 pl-2.5 pr-4 text-sm font-semibold text-graphite">
-              <b className="rounded-full bg-graphite px-2.5 py-0.5 text-[13px] text-lime">{CLINIC.rating2gis.value}</b>2ГИС · {CLINIC.rating2gis.count} оценка
+              <b className="rounded-full bg-graphite px-2.5 py-0.5 text-[13px] text-lime">{CLINIC.rating2gis.value}</b>2ГИС · {CLINIC.rating2gis.count} оценок
             </span>
             <p className="mt-6 text-xs font-semibold uppercase tracking-[0.14em] text-neon">Центр восстановительной медицины · Махачкала</p>
             <h1 className="mt-3 text-[2.6rem] font-extrabold leading-none tracking-[-0.035em] sm:text-[4.2rem]">
@@ -52,7 +52,7 @@ export function HomeHero() {
           </form>
           <div className="flex items-center gap-3 lg:border-l lg:border-graphite/10 lg:pl-5">
             <b className="text-3xl font-extrabold tracking-[-0.03em] text-deep">5,0</b>
-            <span className="text-[13px] leading-tight text-graphite/60"><span className="text-[#F5B301]">★★★★★</span><br />2ГИС, {CLINIC.rating2gis.count} оценка · Яндекс {CLINIC.ratingYandex.value}</span>
+            <span className="text-[13px] leading-tight text-graphite/60"><span className="text-[#F5B301]">★★★★★</span><br />2ГИС, {CLINIC.rating2gis.count} оценок · Яндекс {CLINIC.ratingYandex.value}</span>
           </div>
           <div className="flex flex-wrap gap-2 lg:col-span-2">
             {CHIPS.map((c) => <button key={c} type="button" onClick={() => openLead(`Здравствуйте, ${c.toLowerCase()}`)} className="rounded-full border border-teal-soft px-4 py-2 text-sm text-deep transition hover:border-neon hover:bg-lagoon">{c}</button>)}

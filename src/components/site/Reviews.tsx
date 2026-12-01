@@ -32,7 +32,7 @@ export function Reviews() {
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#19AA1E] text-sm font-extrabold text-white" aria-hidden>2Г</span>
               <span>
               <span className="block font-semibold text-graphite">2ГИС</span>
-              <span className="text-[15px] text-graphite/60">{CLINIC.rating2gis.count} оценка</span>
+              <span className="text-[15px] text-graphite/60">{CLINIC.rating2gis.count} оценок</span>
               </span>
             </span>
             <span className="flex items-center gap-2 text-3xl font-extrabold tracking-[-0.03em] text-graphite">
@@ -65,7 +65,7 @@ export function Reviews() {
         <p className="text-xl font-bold text-deep">Отзывы на ПроДокторов</p>
         <p className="text-[15px] leading-relaxed text-graphite/70">Мы не публикуем отзывы и благодарности пациентов на своём сайте — так требует закон о рекламе медицинских услуг. Отзывы собирает и проверяет независимая площадка ПроДокторов: клиника не может их удалить или изменить. Виджет загружается с сервера prodoctorov.ru и использует его cookie.</p>
         <ProDoctorovWidget />
-        <p className="text-[13px] text-graphite/50">Рейтинги: 2ГИС и Яндекс Карты, данные на октябрь 2026 года.</p>
+        <p className="text-[13px] text-graphite/50">Рейтинги: 2ГИС и Яндекс Карты, данные на декабрь 2026 года.</p>
         <Link href="/otzyvy/" className="self-start text-[15px] font-semibold text-teal underline underline-offset-4">Все отзывы и площадки →</Link>
       </div>
     </div>
@@ -86,7 +86,7 @@ export function ReviewsHub() {
           <a href={CLINIC.rating2gis.url} target="_blank" rel="noreferrer" className={rating}>
             <span className="flex items-center gap-3">
               <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#19AA1E] text-sm font-extrabold text-white">2Г</span>
-              <span><span className="block font-semibold text-graphite">2ГИС</span><span className="text-[15px] text-graphite/60">{CLINIC.rating2gis.count} оценка</span></span>
+              <span><span className="block font-semibold text-graphite">2ГИС</span><span className="text-[15px] text-graphite/60">{CLINIC.rating2gis.count} оценок</span></span>
             </span>
             <span className="flex items-center gap-2 text-3xl font-extrabold tracking-[-0.03em] text-graphite"><Star size={22} className="fill-lime stroke-graphite" />{CLINIC.rating2gis.value}</span>
           </a>
@@ -125,7 +125,7 @@ export function ReviewsHub() {
           <div className="flex flex-col gap-4 rounded-[28px] bg-white p-6 shadow-lift sm:flex-row sm:items-center sm:justify-between sm:p-7 lg:col-span-2">
             <div>
               <h2 className="text-2xl font-extrabold tracking-[-0.02em] text-deep">2ГИС</h2>
-              <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-graphite/70">Оценка центра — {CLINIC.rating2gis.value} по {CLINIC.rating2gis.count} оценке пациентов. Отзывы можно прочитать на карточке центра в 2ГИС.</p>
+              <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-graphite/70">Оценка центра — {CLINIC.rating2gis.value} по {CLINIC.rating2gis.count} оценкам пациентов. Отзывы можно прочитать на карточке центра в 2ГИС.</p>
             </div>
             <a href={CLINIC.rating2gis.url} target="_blank" rel="noreferrer" className="flex h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-deep px-6 text-[15px] font-semibold text-white transition hover:bg-graphite sm:self-auto">
               Читать отзывы в 2ГИС <ArrowUpRight size={18} />

@@ -1,0 +1,30 @@
+# Разовая задача: убрать тестового автора (929733981) из настроек бота на хостинге. Файл удаляется после запуска.
+name: Maintenance - remove test bot author
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Edit config on hosting
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KNOWN: ${{ secrets.SSH_KNOWN_HOSTS }}
+          HOST: ${{ vars.SSH_HOST }}
+          DEPLOY_USER: ${{ vars.SSH_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes "$DEPLOY_USER@$HOST" 'bash -s' <<'REMOTE'
+          set -e
+          f=~/www/orto-private/config.php
+          cp "$f" "$f.bak-before-test-removal"
+          sed -i '/929733981 =>/d' "$f"
+          php -l "$f"
+          echo "test author lines left: $(grep -c 929733981 "$f" || true)"
+          grep -A5 "'authors'" "$f" | grep -v token
+          rm -f ~/www/orto-private/drafts/929733981.json ~/www/orto-private/drafts/929733981.jpg
+          REMOTE
+          rm -f ~/.ssh/deploy

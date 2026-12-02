@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/meta'
 import { PageHead } from '@/components/site/Home'
 import { StickySteps, BookingFlow } from '@/components/site/Extras'
 import { WhatsAppPlan } from '@/components/site/Trust'
@@ -8,7 +9,7 @@ import { HomeVisit } from '@/components/site/HomeVisit'
 import { Faq } from '@/components/site/Faq'
 import { LegalIndex, LegalHtml, PatientDocs } from '@/components/site/LegalDoc'
 
-export const metadata: Metadata = { title: 'Пациентам', description: 'Как проходит первый визит, как подготовиться, второе мнение перед операцией, реабилитолог на дом, ответы на вопросы.' }
+export const metadata: Metadata = pageMeta('/pacientam/', 'Пациентам', 'Как проходит первый визит, как подготовиться, второе мнение перед операцией, реабилитолог на дом, ответы на вопросы.')
 
 export default function PatientsPage() {
   return (

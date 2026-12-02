@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/meta'
 import { PageHead } from '@/components/site/Home'
 import { LegalIndex } from '@/components/site/LegalDoc'
 
-export const metadata: Metadata = { title: 'Документы и сведения', description: 'Лицензия, реквизиты, сведения о врачах, образец договора, политика обработки персональных данных и другие документы центра «Орто-Рекавери».' }
+export const metadata: Metadata = pageMeta('/dokumenty/', 'Документы и сведения', 'Лицензия, реквизиты, сведения о врачах, образец договора, политика обработки персональных данных и другие документы центра «Орто-Рекавери».')
 
 export default function DocsPage() {
   return (

@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/meta'
 import { PageHead } from '@/components/site/Home'
 import { Prices } from '@/components/site/Prices'
 import { Savings } from '@/components/site/Savings'
 import Link from 'next/link'
 
-export const metadata: Metadata = { title: 'Цены', description: 'Цены на приём врачей, физиотерапию, лечебную физкультуру, PRP и анализы в центре «Орто-Рекавери».' }
+export const metadata: Metadata = pageMeta('/ceny/', 'Цены', 'Цены на приём врачей, физиотерапию, лечебную физкультуру, PRP и анализы в центре «Орто-Рекавери».')
 
 export default function PricesPage() {
   return (

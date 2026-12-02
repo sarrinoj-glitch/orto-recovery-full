@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/meta'
 import { PageHead } from '@/components/site/Home'
 import { DoctorsMorph, OrbitCta } from '@/components/site/Extras'
 import { Founders } from '@/components/site/Trust'
 import { DoctorVideos } from '@/components/site/Videos'
 import Link from 'next/link'
 
-export const metadata: Metadata = { title: 'Врачи', description: 'Травматолог-ортопед центра «Орто-Рекавери» в Махачкале.' }
+export const metadata: Metadata = pageMeta('/vrachi/', 'Врачи', 'Травматолог-ортопед центра «Орто-Рекавери» в Махачкале: образование, специализация, что лечит и как записаться на приём.')
 
 export default function DoctorsPage() {
   return (

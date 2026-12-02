@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/meta'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, Clock } from 'lucide-react'
@@ -17,7 +18,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const p = BLOG_POSTS.find((x) => x.slug === slug)
-  return p ? { title: p.title, description: p.lead } : {}
+  return p ? pageMeta(`/blog/${slug}/`, p.title, p.lead) : {}
 }
 
 // Внутренние ссылки в статьях записаны как {P}path/ — подставляем basePath сайта

@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/meta'
 import { PageHead } from '@/components/site/Home'
 import { BlogIndex } from '@/components/site/BlogClient'
 
-export const metadata: Metadata = { title: 'Блог', description: 'Статьи врачей центра «Орто-Рекавери»: боль в спине, суставы и стопы, сколиоз у детей.' }
+export const metadata: Metadata = pageMeta('/blog/', 'Блог', 'Статьи врачей центра «Орто-Рекавери»: боль в спине, суставы и стопы, сколиоз у детей.')
 
 export default function BlogPage() {
   return (

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/meta'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { PROBLEMS, METHODS, type Service } from '@/lib/nav'
@@ -8,7 +9,7 @@ import { Start } from '@/components/site/Start'
 import { Glossary } from '@/components/site/Treatment'
 import { MethodsMarquee, ServicesHoverList } from '@/components/site/Extras'
 
-export const metadata: Metadata = { title: 'Услуги', description: 'Боль в суставах и спине, восстановление после травм и операций, осанка и стопы у детей; физиотерапия и PRP-терапия.' }
+export const metadata: Metadata = pageMeta('/uslugi/', 'Услуги', 'Боль в суставах и спине, восстановление после травм и операций, осанка и стопы у детей; физиотерапия и PRP-терапия.')
 
 // Карточки для телефона (на десктопе — список с плавающим фото)
 function Cards({ items, title }: { items: Service[]; title: string }) {

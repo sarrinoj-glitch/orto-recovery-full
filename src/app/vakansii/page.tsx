@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/meta'
 import { PageHead } from '@/components/site/Home'
 import { LegalHtml } from '@/components/site/LegalDoc'
 import { LEGAL_DOCS } from '@/lib/legal'
 
 const doc = LEGAL_DOCS.find((d) => d.slug === 'vakansii')!
 
-export const metadata: Metadata = { title: 'Вакансии', description: doc.lead }
+export const metadata: Metadata = pageMeta('/vakansii/', 'Вакансии', doc.lead)
 
 export default function VacanciesPage() {
   return (

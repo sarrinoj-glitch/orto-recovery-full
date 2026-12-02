@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMeta } from '@/lib/meta'
 import { notFound } from 'next/navigation'
 import { LEGAL_DOCS } from '@/lib/legal'
 import { PageHead } from '@/components/site/Home'
@@ -13,7 +14,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const d = LEGAL_DOCS.find((x) => x.slug === slug)
-  return d ? { title: d.title, description: d.lead } : {}
+  return d ? pageMeta(`/dokumenty/${slug}/`, d.title, d.lead.length >= 70 ? d.lead : `${d.title}. ${d.lead} ООО ЦВМ «Орто-Рекавери», Махачкала.`) : {}
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {

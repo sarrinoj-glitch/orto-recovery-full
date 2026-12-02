@@ -214,8 +214,4 @@ export const SERVICE_MENU: { name: string; price: string; href: string }[] = [
   { name: 'Индивидуальные стельки Formthotics (взрослые)', price: 'до 13 500 ₽', href: '/uslugi/stopa/' },
   { name: 'Индивидуальные стельки Formthotics (детские)', price: 'до 9 500 ₽', href: '/uslugi/detyam/' },
   { name: 'Консультация травматолога-ортопеда', price: 'до 3 000 ₽', href: '/uslugi/koleno/' },
-  { name: 'Консультация терапевта-гастроэнтеролога', price: 'до 3 000 ₽', href: '/ceny/' },
-  { name: 'Консультация нутрициолога', price: 'до 4 000 ₽', href: '/ceny/' },
-  { name: 'Консультация реабилитолога', price: 'от 2 500 ₽', href: '/uslugi/reabilitaciya/' },
-  { name: 'Консультация психолога', price: 'до 3 000 ₽', href: '/ceny/' },
 ]

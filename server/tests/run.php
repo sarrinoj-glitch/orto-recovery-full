@@ -6,6 +6,7 @@ require __DIR__ . '/../inc/article.php';
 require __DIR__ . '/../inc/lead.php';
 require __DIR__ . '/../inc/github.php';
 require __DIR__ . '/../inc/bot.php';
+require __DIR__ . '/../inc/tools.php';
 
 $fail = 0;
 function t($name, $cond) { global $fail; echo ($cond ? 'ok   ' : 'FAIL ') . $name . "\n"; if (!$cond) $fail++; }
@@ -33,6 +34,9 @@ $c = check_text(['title' => 'Лучший метод', 'body' => 'Лучше д�
 t('warn only', !$c['block'] && count($c['warn']) === 1);
 $c = check_text(['title' => 'Боль в колене', 'body' => 'Лучше двигаться, чем лежать. Врач подберёт лечение.']);
 t('clean text', !$c['block'] && !$c['warn']);
+
+t('price norm', price_normalize('до 3500 руб') === 'до 3 500 ₽' && price_normalize('от 2 000 ₽') === 'от 2 000 ₽' && price_normalize('4000') === '4 000 ₽');
+t('price bad', price_normalize('дорого') === null && price_normalize('до 5') === null);
 
 list($e, $txt) = lead_validate(['name' => 'Анна', 'phone' => '+7 928 000-00-00', 'what' => "колено\x07", 'when' => 'До двух недель', 'why' => 'хак', 'consent' => true, 'page' => '/']);
 t('lead ok', $e === null && strpos($txt, 'Как давно: До двух недель') !== false && strpos($txt, 'Травма') === false);

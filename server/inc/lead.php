@@ -84,5 +84,26 @@ function lead_send($text)
     }
 
     if ($tried === 0) return 'none';
+    if ($ok > 0) lead_alert($text);
     return $ok > 0 ? 'sent' : 'failed';
+}
+
+// Мгновенное уведомление руководителю в Telegram о новой заявке — БЕЗ данных пациента:
+// имя, телефон и жалоба — это персональные и медицинские данные, они остаются в почте центра (сервер в России),
+// а Telegram хранит сообщения за рубежом. Кому слать — editors и approvers из config.php (ID или @имя, привязанное в боте).
+function lead_alert($text)
+{
+    $who = array_merge((array)cfg('editors'), (array)cfg('approvers'));
+    if (!$who || !cfg('bot_token')) return;
+    $bound = (array)jread('bound.json', []);
+    $ids = [];
+    foreach ($who as $w) {
+        if (is_int($w) || ctype_digit((string)$w)) $ids[(int)$w] = true;
+        elseif (is_string($w) && isset($bound[strtolower($w)])) $ids[(int)$bound[strtolower($w)]] = true;
+    }
+    $page = preg_match('/^Страница: (.+)$/mu', $text, $m) ? $m[1] : '';
+    $c = cfg('lead');
+    $mail = is_array($c) && !empty($c['email']) ? $c['email'] : 'почте центра';
+    $msg = "🔔 Новая заявка на приём с сайта" . ($page !== '' ? " (страница: $page)" : '') . ".\nИмя, телефон и жалоба — в письме на $mail.";
+    foreach (array_keys($ids) as $id) tg('sendMessage', ['chat_id' => $id, 'text' => $msg]);
 }

@@ -14,6 +14,7 @@ function author_name($uid)
 {
     $a = cfg('authors');
     if (!is_array($a)) return null;
+    $a = $a + (array)jread('authors_extra.json', []); // авторы, добавленные через /authors
     if (isset($a[$uid])) return $a[$uid];
     $b = (array)jread('bound.json', []);
     foreach ($a as $key => $name) {
@@ -32,6 +33,7 @@ function bind_username($uid, $username)
     foreach (array_keys($a) as $key) { if (is_string($key) && strtolower($key) === $k) { $listed = true; break; } }
     $e = cfg('editors');
     if (is_array($e)) foreach ($e as $key) { if (is_string($key) && strtolower($key) === $k) { $listed = true; break; } }
+    foreach (array_keys((array)jread('authors_extra.json', [])) as $key) { if (is_string($key) && strtolower($key) === $k) { $listed = true; break; } }
     if (!$listed) return;
     $b = (array)jread('bound.json', []);
     if (isset($b[$k])) return; // уже привязан — второй раз не перепривязываем
@@ -177,6 +179,9 @@ function show_review($uid, $chat, $d)
     $found = check_text($d);
     $msg = "Черновик: «{$d['title']}»\nНаправление: {$svc[0]} · рубрика «{$svc[1]}»\n"
         . 'Около ' . words_minutes(article_html($d)) . " мин чтения\n\nПредпросмотр: " . preview_link((string)$uid);
+    $spell = spell_issues($d);
+    draft_save($uid, $d);
+    if ($spell) $msg .= "\n\nВозможные опечатки — проверьте (это подсказка Яндекса, медицинские термины он иногда не знает):\n— " . implode("\n— ", $spell);
     $rows = [];
     if ($found['block']) {
         $msg .= "\n\nНужно исправить — так писать о медицинских услугах нельзя (закон о рекламе, врачебная тайна):\n— " . implode("\n— ", $found['block']);
@@ -248,7 +253,7 @@ function cmd($uid, $chat, $text)
     $c = strtolower(preg_replace('/@\S+/', '', explode(' ', $text)[0]));
     $author = author_name($uid);
     if ($c === '/start' || $c === '/help') {
-        say($chat, "Бот публикует статьи врачей на сайте ortorecovery.ru.\n\n/new — новая статья\n/edit — изменить статью на сайте (выбрать из списка)\n/draft — текущий черновик\n/list — статьи на сайте: изменить или скрыть\n/cancel — удалить черновик\n\nСтатья выходит под вашим именем, после вашей проверки" . (cfg('approvers') ? ' и одобрения руководителя' : '') . '.');
+        say($chat, "Бот публикует статьи врачей на сайте ortorecovery.ru.\n\n/new — новая статья\n/edit — изменить статью на сайте (выбрать из списка)\n/draft — текущий черновик\n/list — статьи на сайте: изменить или скрыть\n/cancel — удалить черновик" . (is_editor($uid) ? "\n\nДля руководителя:\n/price — поменять цены на сайте\n/authors — добавить или убрать автора" : '') . "\n\nСтатья выходит под вашим именем, после вашей проверки" . (cfg('approvers') ? ' и одобрения руководителя' : '') . '.');
         return;
     }
     if ($c === '/new') {
@@ -274,6 +279,16 @@ function cmd($uid, $chat, $text)
     }
     if ($c === '/list') {
         list_articles($uid, $chat);
+        return;
+    }
+    if ($c === '/price') {
+        if (!is_editor($uid)) { say($chat, 'Цены меняет руководитель центра.'); return; }
+        price_menu($chat);
+        return;
+    }
+    if ($c === '/authors') {
+        if (!is_editor($uid)) { say($chat, 'Авторов добавляет руководитель центра.'); return; }
+        authors_menu($chat);
         return;
     }
     if ($c === '/edit') {
@@ -340,12 +355,18 @@ function on_message($m)
     $chat = $m['chat']['id'];
     bind_username($uid, isset($m['from']['username']) ? $m['from']['username'] : '');
     $author = author_name($uid);
-    if (!$author && !is_approver($uid)) {
+    if (!$author && !is_editor($uid)) {
         say($chat, "Это служебный бот центра «Орто-Рекавери» для публикации статей врачей.\nВаш Telegram ID: $uid — передайте его разработчику сайта, чтобы получить доступ.");
         return;
     }
     $text = isset($m['text']) ? trim($m['text']) : '';
-    if ($text !== '' && $text[0] === '/') { cmd($uid, $chat, $text); return; }
+    if ($text !== '' && $text[0] === '/') { jdelete("state/$uid.json"); cmd($uid, $chat, $text); return; }
+    // ответ на вопрос из /price или /authors
+    $st = jread("state/$uid.json");
+    if ($st && $text !== '' && is_editor($uid)) {
+        if ($st['mode'] === 'price') { price_text($uid, $chat, $st, $text); return; }
+        if ($st['mode'] === 'author') { authors_add_text($uid, $chat, $text); return; }
+    }
     if (!$author) { say($chat, 'Статьи на проверку придут сюда. Команды — /help'); return; }
 
     $d = draft_load($uid);
@@ -430,6 +451,14 @@ function on_callback($q)
         return;
     }
 
+    if ($data === 'st:cancel') { state_cancel($uid, $chat); return; }
+    if (is_editor($uid)) {
+        if (preg_match('/^pr:(\d+)$/', $data, $m)) { price_pick($uid, $chat, (int)$m[1]); return; }
+        if ($data === 'pr:ok') { price_apply($uid, $chat); return; }
+        if ($data === 'au:add') { authors_add_ask($uid, $chat); return; }
+        if (preg_match('/^au:del:([a-f0-9]{32})$/', $data, $m)) { authors_del($chat, $m[1]); return; }
+    }
+
     $author = author_name($uid);
     if (!$author) return;
 
@@ -495,7 +524,8 @@ function on_callback($q)
         $url = do_publish($uid, $chat, $d, draft_photo($uid));
         if ($url) {
             draft_delete($uid);
-            say($chat, "Готово! Статья появится на сайте после сборки, обычно через несколько минут:\n$url");
+            say($chat, "Готово! Отправил статью на сайт — сборка занимает 3–5 минут. Напишу, когда она появится.");
+            watch_add(isset($GLOBALS['gh_last_sha']) ? $GLOBALS['gh_last_sha'] : '', $chat, 'Статья уже на сайте:', $url);
         }
         return;
     }
@@ -529,8 +559,9 @@ function approve($uid, $chat, $tok, $yes)
     if ($yes) {
         $url = do_publish($uid, $chat, $p, $photo);
         if (!$url) return;
-        say($chat, "Опубликовано: $url");
-        say($p['chat'], "Руководитель одобрил статью «{$p['title']}». Она появится на сайте после сборки, обычно через несколько минут:\n$url");
+        say($chat, "Опубликовано, сборка сайта 3–5 минут: $url");
+        say($p['chat'], "Руководитель одобрил статью «{$p['title']}». Напишу, когда она появится на сайте.");
+        watch_add(isset($GLOBALS['gh_last_sha']) ? $GLOBALS['gh_last_sha'] : '', $p['chat'], "Статья «{$p['title']}» уже на сайте:", $url);
         $cur = draft_load($author);
         if ($cur && $cur['step'] === 'pending') draft_delete($author);
     } else {
@@ -566,7 +597,8 @@ function list_action($uid, $chat, $author, $act, $slug)
         }
         unset($index[$slug]);
         jwrite('published.json', $index);
-        say($chat, 'Статья скрыта. С сайта она пропадёт после сборки, обычно через несколько минут.');
+        say($chat, 'Статья скрыта. С сайта она пропадёт после сборки — напишу, когда это произойдёт.');
+        watch_add(isset($GLOBALS['gh_last_sha']) ? $GLOBALS['gh_last_sha'] : '', $chat, 'Статья «' . $j['title'] . '» убрана с сайта.');
         return;
     }
     // edit: загружаем исходный текст статьи в черновик

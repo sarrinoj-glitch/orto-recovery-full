@@ -5,6 +5,7 @@ require __DIR__ . '/../inc/common.php';
 require __DIR__ . '/../inc/article.php';
 require __DIR__ . '/../inc/github.php';
 require __DIR__ . '/../inc/bot.php';
+require __DIR__ . '/../inc/tools.php';
 
 $secret = (string)cfg('webhook_secret');
 $got = isset($_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN']) ? $_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN'] : '';

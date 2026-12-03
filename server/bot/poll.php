@@ -9,6 +9,7 @@ require __DIR__ . '/../inc/common.php';
 require __DIR__ . '/../inc/article.php';
 require __DIR__ . '/../inc/github.php';
 require __DIR__ . '/../inc/bot.php';
+require __DIR__ . '/../inc/tools.php';
 
 $token = (string)cfg('bot_token');
 if ($token === '' || !is_dir(PRIV)) exit;
@@ -21,6 +22,8 @@ if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) exit;
 $info = tg('getWebhookInfo');
 if ($info && !empty($info['url'])) tg('deleteWebhook');
 
+ensure_commands();
+
 $start = time();
 $offset = (int)jread('offset.json', 0);
 while (time() - $start < 50) {
@@ -29,6 +32,7 @@ while (time() - $start < 50) {
         ['Content-Type: application/json'], 30);
     $j = json_decode($res, true);
     if (!$j || empty($j['ok'])) { logline("poll: getUpdates http $code"); sleep(5); continue; }
+    try { watch_check(); } catch (Throwable $e) { logline('watch error: ' . $e->getMessage()); }
     foreach ($j['result'] as $u) {
         $offset = (int)$u['update_id'] + 1;
         jwrite('offset.json', $offset); // сначала сдвигаем — упавшее сообщение не будет обрабатываться по кругу

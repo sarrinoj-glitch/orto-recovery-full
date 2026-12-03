@@ -60,7 +60,7 @@ function gh_commit($message, $files)
         list($c, $n) = gh('POST', 'git/commits', ['message' => $message, 'tree' => $t['sha'], 'parents' => [$head]]);
         if ($c !== 201) throw new Exception("github new commit $c");
         list($c) = gh('PATCH', "git/refs/heads/$br", ['sha' => $n['sha']]);
-        if ($c === 200) return true;
+        if ($c === 200) { $GLOBALS['gh_last_sha'] = $n['sha']; return $n['sha']; }
         // 422 — за это время в ветку попал другой коммит: повторяем поверх нового
         if ($c !== 422) throw new Exception("github update ref $c");
     }

@@ -54,6 +54,12 @@ function text_to_html($text, &$ids)
     foreach (preg_split('/\R/u', (string)$text) as $line) {
         $line = trim($line);
         if ($line === '') { $flush(); continue; }
+        // [до-после: файл-до.jpg, файл-после.jpg, подпись] — пара фото из public/photos
+        if (preg_match('/^\[до-после:\s*([a-z0-9._-]+\.(?:jpe?g|png|webp))\s*,\s*([a-z0-9._-]+\.(?:jpe?g|png|webp))\s*(?:,\s*(.+?))?\s*\]$/iu', $line, $m)) {
+            $flush();
+            $html .= before_after_html($m[1], $m[2], isset($m[3]) ? trim($m[3]) : '');
+            continue;
+        }
         if (preg_match('/^#+\s*(.+)$/u', $line, $m)) {
             $flush();
             $title = trim(str_replace('**', '', $m[1]));
@@ -77,6 +83,16 @@ function text_to_html($text, &$ids)
     }
     $flush();
     return $html;
+}
+
+function before_after_html($before, $after, $caption)
+{
+    $c = h($caption);
+    $alt = $c !== '' ? ': ' . $c : '';
+    return '<figure class="ba-pair">'
+        . '<div><img src="{P}photos/' . $before . '" alt="До' . $alt . '" loading="lazy"><span>До</span></div>'
+        . '<div><img src="{P}photos/' . $after . '" alt="После' . $alt . '" loading="lazy"><span>После</span></div>'
+        . ($c !== '' ? '<figcaption>' . $c . '</figcaption>' : '') . '</figure>';
 }
 
 function urgent_items($text)

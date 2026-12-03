@@ -50,7 +50,7 @@ const STEPS: { t: string; d: string; img: string; alt: string; more?: string[] }
   { t: 'Расскажите, что беспокоит', d: 'Врач собирает жалобы и историю: когда началось, что усиливает боль, были ли травмы и операции.', img: '/photos/room.jpg', alt: 'Кабинет врача в центре' },
   { t: 'Осмотр и простой тест', d: 'Врач смотрит, как двигается сустав или спина, и проводит несложный физический тест.', more: ['/photos/back-thrust.jpg', '/photos/rehab-knee.jpg'], img: '/photos/stopa.jpg', alt: 'Ортопед проверяет подвижность стопы пациента' },
   { t: 'Разбираем снимки', d: 'МРТ, рентген, заключения — врач объяснит простыми словами, что на них видно.', img: '/photos/cabinet.jpg', alt: 'Кабинет ортопеда с негатоскопом для снимков' },
-  { t: 'План лечения и цена', d: 'Вы получаете курс процедур и знаете, сколько он стоит, до начала лечения.', more: ['/photos/rehab-biomag.jpg', '/photos/rehab-ems.jpg'], img: '/photos/c-shoulder.jpg', alt: 'Ударно-волновая терапия плеча' },
+  { t: 'План лечения и цена', d: 'Вы получаете курс процедур и знаете, сколько он стоит, до начала лечения.', more: ['/photos/rehab-ems.jpg'], img: '/photos/rehab-biomag.jpg', alt: 'Процедура магнитотерапии на колено в центре' },
 ]
 
 function Step({ i, active, onActive }: { i: number; active: boolean; onActive: (i: number) => void }) {

@@ -80,9 +80,9 @@ export function Glossary() {
 // PRP за три шага (страница PRP старого сайта)
 export function PrpSteps() {
   const steps = [
-    { img: '/photos/g-blood.jpg', alt: 'Подготовка к забору крови в процедурном кабинете', title: 'Забор крови', text: 'Берём кровь из вены — так же, как на обычном анализе.' },
-    { img: '/photos/eq-centrifuge.jpg', alt: 'Центрифуга, в которой из крови получают плазму', title: 'Приготовление плазмы', text: 'Кровь центрифугируют и получают плазму, обогащённую тромбоцитами.' },
-    { img: '', alt: '', title: 'Введение', text: 'Врач-ортопед вводит плазму в зону повреждения под местной анестезией.' },
+    { img: '/photos/prp-blood.jpg', alt: 'Забор крови из вены: рука пациента на подушке, рядом пробирки', full: '', title: 'Забор крови', text: 'Берём кровь из вены — так же, как на обычном анализе.' },
+    { img: '/photos/prp-zone.jpg', alt: 'Пробирка после центрифуги: плазма, тонкий слой тромбоцитов — зона ПРП — и эритроциты', full: '/photos/prp-zone-full.jpg', title: 'Приготовление плазмы', text: 'Кровь центрифугируют и получают плазму, обогащённую тромбоцитами.' },
+    { img: '', alt: '', full: '', title: 'Введение', text: 'Врач-ортопед вводит плазму в зону повреждения под местной анестезией.' },
   ]
   return (
     <section id="prp" className="scroll-mt-20 mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
@@ -91,7 +91,8 @@ export function PrpSteps() {
         {steps.map((s, i) => (
           <article key={s.title} className="overflow-hidden rounded-[28px] bg-white shadow-soft ring-1 ring-graphite/5">
             <div className="relative h-52">
-              {s.img ? <img src={asset(s.img)} alt={s.alt} className="h-full w-full object-cover" />
+              {s.img && s.full ? <a href={asset(s.full)} target="_blank" rel="noreferrer" aria-label="Открыть схему целиком" className="block h-full"><img src={asset(s.img)} alt={s.alt} className="h-full w-full object-cover" /></a>
+                : s.img ? <img src={asset(s.img)} alt={s.alt} className="h-full w-full object-cover" />
                 : <div className="flex h-full items-center justify-center bg-gradient-to-br from-lagoon to-lime-soft text-deep"><Syringe size={72} strokeWidth={1.3} /></div>}
               <span className="absolute left-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-lime text-lg font-extrabold">{i + 1}</span>
             </div>

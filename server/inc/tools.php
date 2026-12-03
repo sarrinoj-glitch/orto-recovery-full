@@ -164,6 +164,17 @@ function price_apply($uid, $chat)
     $v2 = str_replace("{ name: '$name', price: '$old',", "{ name: '$name', price: '$new',", $nav, $n2);
     $v2 = str_replace("['$name', '$old']", "['$name', '$new']", $v2, $n3);
     $hits = $n1 + $n2 + $n3;
+    // Приём травматолога-ортопеда показан ещё в карточке врача, блоках услуг и на первом экране
+    $content = null;
+    if ($name === 'Консультация травматолога-ортопеда' && $hits > 0) {
+        $c2 = str_replace(["price: '$old',\n", "visit: '$old',\n"], ["price: '$new',\n", "visit: '$new',\n"], $c2, $n4);
+        $content = gh_file('src/lib/content.ts');
+        $n5 = 0;
+        if ($content !== null) $content = str_replace("price: '$old', priceNote: 'приём'", "price: '$new', priceNote: 'приём'", $content, $n5);
+        if ($n4) $n1 += $n4;
+        if ($n5) $files['src/lib/content.ts'] = $content;
+        $hits += $n4 + $n5;
+    }
     if ($hits === 0) { say($chat, "Цена «{$name}» на сайте уже не {$old} — откройте список заново: /price"); return; }
     if ($n1) $files['src/lib/clinic.ts'] = $c2;
     if ($n2 + $n3) $files['src/lib/nav.ts'] = $v2;

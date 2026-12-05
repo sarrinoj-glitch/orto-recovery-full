@@ -36,7 +36,7 @@ export function CookieBanner() {
   return (
     <div role="dialog" aria-live="polite" aria-label="Уведомление о cookie" className="fixed inset-x-3 bottom-24 z-[65] mx-auto max-w-2xl rounded-[20px] bg-white p-4 shadow-[0_24px_60px_-20px_rgba(11,61,74,0.55)] ring-1 ring-graphite/10 sm:bottom-6 sm:p-5 md:left-6 md:right-auto">
       <p className="text-[14px] leading-relaxed text-graphite/80">
-        Сайт использует необходимые cookie, а карта проезда — cookie Яндекса. Нажимая «Принять все», вы соглашаетесь на их использование по{' '}
+        Сайт использует необходимые cookie, карта проезда — cookie Яндекса, а учёт звонков с сайта — cookie сервиса UIS. Нажимая «Принять все», вы соглашаетесь на их использование по{' '}
         <Link href={docHref('cookie')} className="text-teal underline underline-offset-2">Политике cookie</Link> и{' '}
         <Link href={docHref('politika')} className="text-teal underline underline-offset-2">Политике обработки персональных данных</Link>.
       </p>
@@ -80,4 +80,22 @@ export function PdConsent({ checked, onChange, error, dark }: { checked: boolean
 
 export function MedWarning({ className }: { className?: string }) {
   return <p className={`font-semibold uppercase tracking-[0.02em] ${className ?? ''}`}>Имеются противопоказания. Необходима консультация специалиста</p>
+}
+
+// Коллтрекинг UIS (бывший CoMagic, тот же кабинет, что на старом сайте): подменяет номер на странице,
+// и звонок приходит в клинику с пометкой «с сайта». Только на ortorecovery.ru и только после «Принять все».
+const UIS_SRC = 'https://app.uiscom.ru/static/cs.min.js?k=4KezhBXGzYeGgYNRVB80aseOE3GCz7ZF'
+
+export function CallTracking() {
+  const { choice } = useCookieChoice()
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_INDEX !== '1' || choice !== 'all') return
+    if (document.querySelector(`script[src="${UIS_SRC}"]`)) return
+    const el = document.createElement('script')
+    el.src = UIS_SRC
+    el.async = true
+    el.charset = 'UTF-8'
+    document.head.appendChild(el)
+  }, [choice])
+  return null
 }

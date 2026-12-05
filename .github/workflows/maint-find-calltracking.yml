@@ -19,13 +19,8 @@ jobs:
           printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
           ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes "$DEPLOY_USER@$HOST" 'bash -s' <<'REMOTE'
           cd ~/www/old-wordpress || exit 0
-          echo "== files"
-          grep -rlE "comagic|uiscom|uis\.com|cs\.min\.js|Comagic" --include=*.php --include=*.js --include=*.html . 2>/dev/null | grep -v "/cache/" | head -20
-          echo "== snippets"
-          grep -rhoE ".{0,200}(comagic|uiscom|cs\.min\.js).{0,200}" --include=*.php --include=*.html . 2>/dev/null | grep -v "/cache/" | sort -u | head -10
-          echo "== in database options (wp_options dump via mysql if available)"
-          DB=$(grep DB_NAME wp-config.php | grep -oE "'[^']+'\s*\)" | head -1 | tr -d "') "); U=$(grep DB_USER wp-config.php | grep -oE "'[^']+'\s*\)" | head -1 | tr -d "') "); P=$(grep DB_PASSWORD wp-config.php | sed -E "s/.*DB_PASSWORD'\s*,\s*'([^']*)'.*/\1/"); H=$(grep DB_HOST wp-config.php | grep -oE "'[^']+'\s*\)" | head -1 | tr -d "') "); PRE=$(grep table_prefix wp-config.php | grep -oE "'[^']+'" | tr -d "'")
-          mysql -h "$H" -u "$U" -p"$P" "$DB" -N -e "SELECT option_name, SUBSTRING(option_value, LOCATE('comagic', option_value)-300, 700) FROM ${PRE}options WHERE option_value LIKE '%comagic%' OR option_value LIKE '%uiscom%' LIMIT 5;" 2>&1 | head -20
-          mysql -h "$H" -u "$U" -p"$P" "$DB" -N -e "SELECT option_name, SUBSTRING(option_value, LOCATE('mc.yandex', option_value)-100, 400) FROM ${PRE}options WHERE option_value LIKE '%mc.yandex%' LIMIT 3;" 2>&1 | head -10
+          echo "== scripts in header.php"
+          grep -oE '<script[^>]*src="[^"]*"' wp-content/themes/Divi-child/header.php | sed -E 's/(\?[^"]{0,12})[^"]*/\1…/' 
+          grep -oE '(ym\([0-9]+|mc\.yandex\.ru/[a-z/.]+|vk\.com/js/[a-z/.]+|top-fwz1|googletagmanager[^"]{0,40}|gtag\([^)]{0,40})' wp-content/themes/Divi-child/header.php | sort -u
           REMOTE
           rm -f ~/.ssh/deploy
